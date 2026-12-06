@@ -704,3 +704,44 @@ Limitação conhecida registrada em 13/10 (decisão do mantenedor, sem
 investigação na Alpha 8): no primeiro boot da sessão live, abrir a busca do
 GNOME derrubou a sessão para o GDM uma vez; o segundo boot e as sessões
 seguintes foram normais. Fica nas notas de versão.
+
+## SEL-01 — Relabel e negações SELinux na estação (06/12/2026)
+
+Ensaio local da proposta [add-selinux-baseline](https://github.com/lyra-os-linux/lyra-ecosystem/tree/main/openspec/changes/add-selinux-baseline)
+na estação (16.1, `selinux-policy-targeted-20260826+git0.492b478c7-160100.1.4`,
+modo permissive). Entra no próximo ciclo, não na 16.1.
+
+**Relabel do primeiro boot.** Com `/.autorelabel` presente, o boot das 14:44
+não rotulou nada: o initrd (03/12) era anterior ao `selinux-autorelabel`
+(instalado às 14:30) e não tinha o hook dracut `98selinux-microos`. Corrigido
+localmente com `dracut -f`; o boot das 14:48 fez o relabel (`/.autorelabel`
+removido, `/usr/bin/bash` como `shell_exec_t`). Na ISO: o initrd do sistema
+instalado precisa ser gerado **depois** dos pacotes SELinux, e o instalador
+deve criar `/.autorelabel` ou rotular o alvo (tarefa 4 da proposta).
+
+**Negações do `vegad`.** O `vegad-5.12.1-lp161.59.1` não tem domínio próprio:
+o binário `/usr/lib/vega/vegad` fica com `lib_t` e roda como `init_t`. Após o
+relabel e com `vegad-update-check`, `vegad-health-check` e `vegad-log-export`
+disparados à mão (o `vegad-trusted-keys` não, por alterar o chaveiro),
+apareceram só estas AVCs:
+
+- `init_t → gpg_exec_t:file { execute read open execute_no_trans }`: o
+  vegad executa `/usr/bin/gpg` (o `gpg2`/`gpgv` são `bin_t` e não negam);
+- `init_t self:process setpgid`: o vegad;
+- `init_t → rpm_var_cache_t:dir rmdir`: o systemd (`sd-rmrf`) removendo
+  `zypp.tmp` após o check de atualizações.
+
+Em enforcing, a verificação de assinaturas do vegad falharia. Correção
+**apenas local** por ora: módulo `vegad_local` (gerado por `audit2allow`,
+instalado com `semodule -i`); depois dele, vegad reiniciado e os três serviços
+de novo com sucesso e sem novas AVCs. Reversão: `semodule -r vegad_local`.
+
+**Não levar o `vegad_local` para a ISO como está:** ele libera o `init_t`
+inteiro. Fonte correta: domínio próprio do vegad (`vegad_t`/`vegad_exec_t`)
+entregue pelo RPM do vegad, ou ao menos o rótulo do binário fora de `lib_t`.
+Ainda não observados: `vegad-trusted-keys`, `vegad-first-update`, instalação
+NVIDIA e as ações do Vega GTK via `pkexec`. A estação continua em permissive.
+
+**Validação na candidata pendente:** relabel no primeiro boot do instalado,
+`ausearch -m avc -ts boot` sem negações do vegad nos timers, no primeiro
+update e no sync de chaves, antes de qualquer passo para enforcing.
