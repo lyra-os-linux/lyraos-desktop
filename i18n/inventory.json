@@ -470,6 +470,39 @@
       "selection": "none",
       "lint": "RPM policy checks and upstream ownership review",
       "rationale": "Third-party SDL Hercules mainframe emulator branched from openSUSE Emulators (built without REXX on Leap 16.1) for the Vega store; interface stays upstream."
+    },
+    {
+      "id": "lyra-driver",
+      "project": "lyra",
+      "wave": "16.1-updates",
+      "status": "scheduled",
+      "format": "inline pt-BR strings (no catalog yet)",
+      "domain": "lyra-driver",
+      "selection": "none yet: interface and helper messages are pt-BR only",
+      "lint": "bash tests/helper.sh; cargo test --locked",
+      "rationale": "Lyra Driver 0.1.x (Tauri UI, pkexec helper) ships its interface, helper progress and error messages in pt-BR only; en-US/es-ES catalogs and locale selection are pending."
+    },
+    {
+      "id": "lyra-writer",
+      "project": "lyra",
+      "wave": "16.1-updates",
+      "status": "scheduled",
+      "format": "inline pt-BR strings (no catalog yet)",
+      "domain": "lyra-writer",
+      "selection": "none yet: interface is pt-BR only",
+      "lint": "cargo test --locked",
+      "rationale": "Lyra Writer 0.1.0 (preview, GTK webview UI) ships its interface in pt-BR only; en-US/es-ES catalogs and locale selection are pending."
+    },
+    {
+      "id": "warsaw",
+      "project": "lyra",
+      "wave": "16.1-updates",
+      "status": "not-applicable",
+      "format": "none",
+      "domain": "none",
+      "selection": "none",
+      "lint": "inventory rationale",
+      "rationale": "Repackages the official Warsaw security module unchanged, plus a systemd unit and script that link ~/.pki/nssdb; the module's text is upstream's and there is no Lyra-owned interface text."
     }
   ]
 }
