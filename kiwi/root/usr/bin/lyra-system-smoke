@@ -56,6 +56,7 @@ EXPECTED_ACTIVE_UNITS = {
         "firewalld.service",
         "cups.service",
         "btrfs-scrub.timer",
+        "btrfs-balance.timer",
         "tuned.service",
         "tuned-ppd.service",
     ),
@@ -69,7 +70,6 @@ EXPECTED_ACTIVE_UNITS = {
 
 EXPECTED_DISABLED_UNITS = {
     "desktop": (
-        "btrfs-balance.timer",
         "btrfs-defrag.timer",
         "btrfs-trim.timer",
     ),

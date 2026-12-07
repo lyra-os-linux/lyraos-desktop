@@ -128,13 +128,14 @@ class SystemSmokeTests(unittest.TestCase):
         disabled = system_smoke.EXPECTED_DISABLED_UNITS["desktop"]
 
         self.assertIn("btrfs-scrub.timer", active)
+        # Light monthly balance, 16.1-1.
+        self.assertIn("btrfs-balance.timer", active)
         # GNOME power profiles (#167).
         self.assertIn("tuned.service", active)
         self.assertIn("tuned-ppd.service", active)
         self.assertEqual(
             disabled,
             (
-                "btrfs-balance.timer",
                 "btrfs-defrag.timer",
                 "btrfs-trim.timer",
             ),

@@ -180,6 +180,9 @@ pub fn deployment_operations(
         Box::new(SnapperCreateConfig {
             target_root: target_root.clone(),
         }),
+        Box::new(SnapperApplyLimits {
+            target_root: target_root.clone(),
+        }),
         Box::new(MountSnapshotsSubvolume {
             target_root: target_root.clone(),
         }),
@@ -1300,6 +1303,49 @@ impl PrivilegedOperation for SnapperCreateConfig {
                 "create-config".to_string(),
                 "/".to_string(),
             ],
+        })?;
+        Ok(())
+    }
+}
+
+/// Lyra retention for the root config, applied right after `create-config`
+/// (16.1-1).  The openSUSE template keeps up to 50 numbered snapshots and
+/// 10 hourly/daily/monthly/yearly timeline snapshots, which fills small
+/// disks on long-lived installs.  These limits keep recent rollback points
+/// (every zypper transaction still pairs pre/post snapshots) while the
+/// cleanup timer reclaims space sooner.  Space-aware limits from the
+/// template (`SPACE_LIMIT`, `FREE_LIMIT`) stay untouched.
+const SNAPPER_ROOT_LIMITS: &[&str] = &[
+    "NUMBER_LIMIT=2-20",
+    "NUMBER_LIMIT_IMPORTANT=4-10",
+    "TIMELINE_LIMIT_HOURLY=5",
+    "TIMELINE_LIMIT_DAILY=7",
+    "TIMELINE_LIMIT_MONTHLY=2",
+    "TIMELINE_LIMIT_YEARLY=0",
+];
+
+struct SnapperApplyLimits {
+    target_root: PathBuf,
+}
+
+impl PrivilegedOperation for SnapperApplyLimits {
+    fn describe(&self) -> String {
+        "aplicar limites de retenção do Snapper".to_string()
+    }
+
+    fn perform(&self, executor: &dyn Executor) -> Result<(), OperationError> {
+        let mut args = vec![
+            path_str(&self.target_root),
+            "snapper".to_string(),
+            "--no-dbus".to_string(),
+            "-c".to_string(),
+            "root".to_string(),
+            "set-config".to_string(),
+        ];
+        args.extend(SNAPPER_ROOT_LIMITS.iter().map(|limit| limit.to_string()));
+        executor.run(&ArgvCommand {
+            binary: "chroot".to_string(),
+            args,
         })?;
         Ok(())
     }
@@ -2608,6 +2654,38 @@ mod tests {
                 "chroot /run/lyra-installer/target snapper --no-dbus -c root create --read-only --type single --cleanup-algorithm number --description first root filesystem --userdata important=yes"
             ]
         );
+    }
+
+    #[test]
+    fn snapper_apply_limits_argv_is_exact_and_follows_create_config() {
+        let op = SnapperApplyLimits {
+            target_root: PathBuf::from("/run/lyra-installer/target"),
+        };
+        let executor = FakeExecutor::new();
+        op.perform(&executor).unwrap();
+        assert_eq!(
+            executor.calls(),
+            vec![
+                "chroot /run/lyra-installer/target snapper --no-dbus -c root set-config NUMBER_LIMIT=2-20 NUMBER_LIMIT_IMPORTANT=4-10 TIMELINE_LIMIT_HOURLY=5 TIMELINE_LIMIT_DAILY=7 TIMELINE_LIMIT_MONTHLY=2 TIMELINE_LIMIT_YEARLY=0"
+            ]
+        );
+
+        let config = InstallConfig::default();
+        let describe: Vec<String> = deployment_operations(
+            &config,
+            &SwapPlan::Zram,
+            FirmwareMode::Uefi,
+            Path::new("/dev/sda"),
+        )
+        .iter()
+        .map(|op| op.describe())
+        .collect();
+        let position = |name: &str| describe.iter().position(|d| d == name).unwrap();
+        let create = position("criar configuração do Snapper");
+        let limits = position("aplicar limites de retenção do Snapper");
+        let first = position("criar primeiro snapshot somente leitura");
+        assert_eq!(limits, create + 1);
+        assert!(limits < first);
     }
 
     #[test]

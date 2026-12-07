@@ -46,7 +46,7 @@ class ImagePolicyTests(unittest.TestCase):
         }
         self.assertIn("man", shared_image_packages)
 
-    def test_btrfs_scrub_is_monthly_without_write_heavy_maintenance(self) -> None:
+    def test_btrfs_scrub_and_light_balance_are_monthly_without_defrag(self) -> None:
         root = ET.parse(ROOT / "kiwi/config.xml").getroot()
         shared_image_packages = {
             package.attrib["name"]
@@ -67,18 +67,21 @@ class ImagePolicyTests(unittest.TestCase):
             "BTRFS_SCRUB_PERIOD monthly",
             "BTRFS_SCRUB_PRIORITY idle",
             "BTRFS_SCRUB_READ_ONLY false",
-            "BTRFS_BALANCE_PERIOD none",
+            "BTRFS_BALANCE_MOUNTPOINTS /",
+            "BTRFS_BALANCE_PERIOD monthly",
+            'BTRFS_BALANCE_DUSAGE "5 10"',
+            "BTRFS_BALANCE_MUSAGE 5",
             "BTRFS_DEFRAG_PERIOD none",
             "BTRFS_TRIM_PERIOD none",
             "BTRFS_ALLOW_CONCURRENCY false",
         ):
             self.assertIn(setting, maintenance)
         self.assertIn(
-            "systemctl enable btrfsmaintenance-refresh.path btrfs-scrub.timer",
+            "systemctl enable btrfsmaintenance-refresh.path btrfs-scrub.timer btrfs-balance.timer",
             maintenance,
         )
         self.assertIn(
-            "systemctl disable btrfs-balance.timer btrfs-defrag.timer btrfs-trim.timer",
+            "systemctl disable btrfs-defrag.timer btrfs-trim.timer",
             maintenance,
         )
 
@@ -500,6 +503,16 @@ class ImagePolicyTests(unittest.TestCase):
             node.attrib["name"] for node in root.findall("packages/package")
         }
         self.assertIn("iputils", desktop_packages)
+
+    def test_desktop_ships_hardware_health_diagnostics(self) -> None:
+        # NVMe SMART log and hwmon sensors were missing during the SSD
+        # investigation of 07/12/2026 (16.1-1).
+        root = ET.parse(ROOT / "kiwi/config.xml").getroot()
+        desktop_packages = {
+            node.attrib["name"] for node in root.findall("packages/package")
+        }
+        self.assertIn("nvme-cli", desktop_packages)
+        self.assertIn("sensors", desktop_packages)
 
     def test_desktop_installs_explicit_alsa_userspace_stack(self) -> None:
         # PipeWire remains the desktop audio server, while these packages
