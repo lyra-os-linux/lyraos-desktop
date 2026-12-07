@@ -1,4 +1,13 @@
 -------------------------------------------------------------------
+Mon Dec 07 2026 - Rodrigo Brito <183213+britors@users.noreply.github.com>
+
+- Apply Lyra Snapper retention right after create-config:
+  NUMBER_LIMIT=2-20, NUMBER_LIMIT_IMPORTANT=4-10 and timeline limits
+  5 hourly, 7 daily, 2 monthly and 0 yearly (MAINT-01, 16.1-1).
+- Ship Euri (#545) in 16.1-1 as a maintainer-approved exception.
+- Format src-tauri/src/main.rs with rustfmt; no behaviour change.
+
+-------------------------------------------------------------------
 Thu Nov 19 2026 - Rodrigo Brito <183213+britors@users.noreply.github.com>
 
 - Euri, the Lyra OS mascot, guides the user from the side rail: a
