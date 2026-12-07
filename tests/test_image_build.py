@@ -141,6 +141,8 @@ class ImagePolicyTests(unittest.TestCase):
         self.assertNotIn("sheliak@lyraos.com.br", override)
         self.assertNotIn("ding@rastersoft.com", override)
         self.assertIn("updates-indicator@lyraos.com.br", override)
+        # Win+V clipboard history (Sheliak 2.0.7).
+        self.assertIn("clipboard@lyraos.com.br", override)
 
         root = ET.parse(ROOT / "kiwi/config.xml").getroot()
         desktop_packages = {
@@ -681,9 +683,9 @@ class ImagePolicyTests(unittest.TestCase):
         )
         for line in expected:
             self.assertIn(line, defaults)
-        # GNOME's own Super+V/M/H bindings stay untouched.
-        for key in ("toggle-message-tray", "minimize="):
-            self.assertNotIn(key, defaults)
+        # Super+V moves to the clipboard history; notifications keep Super+M.
+        self.assertIn("toggle-message-tray=['<Super>m']", defaults)
+        self.assertNotIn("minimize=", defaults)
 
     def test_ctrl_shift_esc_opens_vega_monitor_through_system_dconf_db(self) -> None:
         # Custom keybindings are a relocatable schema that gschema overrides

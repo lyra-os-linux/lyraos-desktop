@@ -790,6 +790,7 @@ GNOME. Proposta em
 | Win+Ctrl+← / → | Trocar de área de trabalho |
 | Win+X | Grade de aplicativos |
 | Ctrl+Shift+Esc | `vega-gtk --page monitor` |
+| Win+V | Histórico da área de transferência (Sheliak 2.0.7, `clipboard@lyraos.com.br`) |
 
 **Local (estação):** aplicado com `gsettings` no usuário em 07/12. Os
 valores anteriores estão em `~/.local/share/lyra-shortcuts-backup.txt`.
@@ -812,6 +813,15 @@ aparece explícito no `config.xml`. Os testes ficam em
 **Inclusão na ISO e validação na candidata pendentes:** na live e no sistema
 instalado, em sessão Wayland, cada atalho da tabela deve abrir a ação
 esperada; `gsettings get org.gnome.settings-daemon.plugins.media-keys
-custom-keybindings` deve listar o `lyra-task-manager`; Alt+F2, Print e Win+A
-devem continuar funcionando. Win+V (histórico da área de transferência)
-fica para uma extensão de um próximo ciclo.
+custom-keybindings` deve listar o `lyra-task-manager`; Alt+F2, Print, Win+A e Win+M
+(notificações) devem continuar funcionando. No Win+V: confirmar `sheliak` 2.0.7 no
+`.packages`; copiar dois textos, abrir o Win+V e colar o mais antigo; uma
+senha copiada do KeePassXC não aparece; o histórico sobrevive ao bloqueio e
+some ao desligar a extensão.
+
+**Win+V, adicionado em 07/12:** o `99-lyra-sheliak.gschema.override` habilita
+`clipboard@lyraos.com.br`, `toggle-message-tray` passa a ser só
+`['<Super>m']` e o `check-gnome-image.py` exige `sheliak >= 2.0.7`. Antes da
+ISO, a Sheliak 2.0.7 (lyraos-desktop-sheliak#43) precisa estar publicada no
+OBS; sem isso, o build da imagem falha no gate de versão mínima. Para
+reverter, volte essas três linhas.
