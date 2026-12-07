@@ -173,6 +173,12 @@ fi
 # allowing each user to disable it normally.
 glib-compile-schemas /usr/share/glib-2.0/schemas
 
+# Compile the system dconf database named by /etc/dconf/profile/user. It
+# holds defaults a gschema override cannot express, such as the Ctrl+Shift+Esc
+# custom keybinding. The installer writes the same profile and runs
+# dconf update again on the installed system.
+dconf update
+
 # A successful OBS upload alone must not allow a stale GNOME image. Preserve
 # the separate signed-RPM/provenance gates and reject old feature packages here.
 if rpm -q gnome-shell >/dev/null 2>&1; then

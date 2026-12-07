@@ -450,6 +450,8 @@
       spec rules out any first-boot onboarding).
     -->
     <package name="gnome-control-center"/>
+    <!-- config.sh runs dconf update for the Lyra system defaults in /etc/dconf/db/local.d. -->
+    <package name="dconf"/>
     <!--
       Basic parental controls (docs/parental-controls-plan.md): the
       supervised group, SSH/TTY/Alt+F2 restrictions, and the upstream
