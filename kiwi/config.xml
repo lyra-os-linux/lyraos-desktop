@@ -513,6 +513,12 @@
     <package name="lyra-firefox-theme"/>
     <package name="gnome-calculator"/>
     <package name="gnome-characters"/>
+    <!-- Super+Shift+T (Sheliak shortcuts@lyraos.com.br) copies the text of a
+         screen area: tesseract with the three image languages. -->
+    <package name="tesseract-ocr"/>
+    <package name="tesseract-ocr-traineddata-eng"/>
+    <package name="tesseract-ocr-traineddata-por"/>
+    <package name="tesseract-ocr-traineddata-spa"/>
     <package name="gnome-disk-utility"/>
     <!-- gnome-papers isn't packaged for Leap 16 yet - evince is what's
          actually in the repo, also verified. -->
