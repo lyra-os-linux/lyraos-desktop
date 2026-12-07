@@ -1,9 +1,15 @@
-# Lyra default, not a lock: users can change or remove it in Settings >
-# Keyboard > Keyboard Shortcuts. Ctrl+Shift+Esc opens the Vega Monitor, the
-# Windows Task Manager shortcut. Ctrl+Alt+T opens GNOME Console, as in Ubuntu. Custom keybindings use a relocatable
-# schema, which gschema overrides cannot set.
+# Lyra defaults, not locks: users can change or remove them in Settings >
+# Keyboard > Keyboard Shortcuts. Custom keybindings use a relocatable schema,
+# which gschema overrides cannot set. Windows-style ones:
+# - Ctrl+Shift+Esc opens the Vega Monitor, the Task Manager shortcut;
+# - Ctrl+Alt+T opens GNOME Console, as in Ubuntu;
+# - Super+. opens Characters to pick an emoji (copied on click);
+# - Super+Pause opens Settings > System > About;
+# - Super+U opens the accessibility settings.
+# Sheliak (shortcuts@lyraos.com.br) shows the lyra-* ones in Super+F1 with a
+# translated label while the name below is kept.
 [org/gnome/settings-daemon/plugins/media-keys]
-custom-keybindings=['/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/lyra-task-manager/', '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/lyra-terminal/']
+custom-keybindings=['/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/lyra-task-manager/', '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/lyra-terminal/', '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/lyra-emoji/', '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/lyra-about/', '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/lyra-accessibility/']
 
 [org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/lyra-task-manager]
 name='Vega Monitor'
@@ -14,3 +20,18 @@ binding='<Control><Shift>Escape'
 name='Terminal'
 command='kgx'
 binding='<Control><Alt>t'
+
+[org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/lyra-emoji]
+name='Emoji'
+command='gnome-characters'
+binding='<Super>period'
+
+[org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/lyra-about]
+name='About this computer'
+command='gnome-control-center system about'
+binding='<Super>Pause'
+
+[org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/lyra-accessibility]
+name='Accessibility'
+command='gnome-control-center universal-access'
+binding='<Super>u'

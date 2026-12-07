@@ -717,10 +717,20 @@ class ImagePolicyTests(unittest.TestCase):
         self.assertIn("binding='<Control><Shift>Escape'", keyfile)
         # Ctrl+Alt+T opens GNOME Console, as in Ubuntu.
         terminal = "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/lyra-terminal/"
-        self.assertIn(f"custom-keybindings=['{path}', '{terminal}']", keyfile)
+        base = "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings"
+        self.assertIn(f"custom-keybindings=['{path}', '{terminal}', '{base}/lyra-emoji/', "
+                      f"'{base}/lyra-about/', '{base}/lyra-accessibility/']", keyfile)
         self.assertIn(f"[{terminal.strip('/')}]", keyfile)
         self.assertIn("command='kgx'", keyfile)
         self.assertIn("binding='<Control><Alt>t'", keyfile)
+        # Windows-style: Super+. emoji, Super+Pause about, Super+U accessibility.
+        # Sheliak translates these names in Super+F1 while they are kept.
+        for name, command, binding in (
+            ("Emoji", "gnome-characters", "<Super>period"),
+            ("About this computer", "gnome-control-center system about", "<Super>Pause"),
+            ("Accessibility", "gnome-control-center universal-access", "<Super>u"),
+        ):
+            self.assertIn(f"name='{name}'\ncommand='{command}'\nbinding='{binding}'", keyfile)
         self.assertFalse((ROOT / "kiwi/root/etc/dconf/db/local.d/locks").exists())
 
         config_sh = (ROOT / "kiwi/config.sh").read_text(encoding="utf-8")
@@ -732,6 +742,11 @@ class ImagePolicyTests(unittest.TestCase):
         packages = {node.attrib["name"] for node in root.findall("packages/package")}
         self.assertIn("dconf", packages)
         self.assertIn("gnome-console", packages)  # kgx, the Ctrl+Alt+T terminal
+        self.assertIn("gnome-characters", packages)  # Super+. emoji
+        # Super+Shift+T text extractor (Sheliak 2.0.9) in the image languages.
+        for package in ("tesseract-ocr", "tesseract-ocr-traineddata-eng",
+                        "tesseract-ocr-traineddata-por", "tesseract-ocr-traineddata-spa"):
+            self.assertIn(package, packages)
 
     def test_desktop_app_curation_uses_vlc_without_gnome_software_or_monitor(self) -> None:
         root = ET.parse(ROOT / "kiwi/config.xml").getroot()
