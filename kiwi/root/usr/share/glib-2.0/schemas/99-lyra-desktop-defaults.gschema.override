@@ -22,12 +22,20 @@ sort-directories-first=true
 # GNOME 48 default accelerators and only adds the Windows one, because an
 # override replaces the whole list. GNOME's own meaning of Super+A, Super+M
 # and Super+H is deliberately kept. Super+V belongs to the Lyra clipboard
-# history (clipboard@lyraos.com.br), as in Windows. Users can change all of these in
+# history (clipboard@lyraos.com.br), as in Windows, and Super+F1 lists the
+# active shortcuts (shortcuts@lyraos.com.br). Users can change all of these in
 # Settings > Keyboard > Keyboard Shortcuts.
 [org.gnome.settings-daemon.plugins.media-keys]
 home=['<Super>e']
 control-center=['<Super>i']
-# Ctrl+Shift+Esc (Vega Monitor) is a custom keybinding, a relocatable
+www=['<Super>b']
+calculator=['<Super>c']
+mic-mute=['<Super><Alt>k']
+screenreader=['<Alt><Super>s', '<Super><Control>Return']
+magnifier-zoom-in=['<Alt><Super>equal', '<Super>equal', '<Super>plus', '<Super>KP_Add']
+magnifier-zoom-out=['<Alt><Super>minus', '<Super>minus', '<Super>KP_Subtract']
+# Ctrl+Shift+Esc (Vega Monitor) and Ctrl+Alt+T (terminal, as in Ubuntu) are
+# custom keybindings, a relocatable
 # schema that gschema overrides cannot set: see
 # /etc/dconf/db/local.d/10-lyra-shortcuts.
 
@@ -35,6 +43,10 @@ control-center=['<Super>i']
 show-desktop=['<Super>d']
 panel-run-dialog=['<Alt>F2', '<Super>r']
 switch-to-workspace-left=['<Super>Page_Up', '<Super><Alt>Left', '<Control><Alt>Left', '<Super><Control>Left']
+# The one GNOME default the image drops: Super+Home (go to workspace 1) now
+# minimizes the other windows, as in Windows (Sheliak shortcuts@lyraos.com.br).
+# Super+Page_Up and Super+Alt+Left still go to the previous workspace.
+switch-to-workspace-1=@as []
 switch-to-workspace-right=['<Super>Page_Down', '<Super><Alt>Right', '<Control><Alt>Right', '<Super><Control>Right']
 
 [org.gnome.shell.keybindings]

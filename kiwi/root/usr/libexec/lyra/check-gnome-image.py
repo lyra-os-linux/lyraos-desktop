@@ -10,7 +10,7 @@ import re
 import subprocess
 
 MINIMUMS = {
-    'vega-gtk': '5.8.0', 'sheliak': '2.0.7', 'lyra-welcome': '0.5.0',
+    'vega-gtk': '5.8.0', 'sheliak': '2.0.8', 'lyra-welcome': '0.5.0',
     'lyra-os-theme': '1.10.1', 'lyra-os-icons': '1.9.4',
     'lyra-nautilus-branding': '1.9.4', 'libreoffice-branding-Lyra': '1.0.1',
     'lyra-upgrade': '0.2.9', 'beam': '1.1.1',

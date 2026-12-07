@@ -143,6 +143,8 @@ class ImagePolicyTests(unittest.TestCase):
         self.assertIn("updates-indicator@lyraos.com.br", override)
         # Win+V clipboard history (Sheliak 2.0.7).
         self.assertIn("clipboard@lyraos.com.br", override)
+        # Super+F1 lists the active shortcuts (Sheliak 2.0.8).
+        self.assertIn("shortcuts@lyraos.com.br", override)
 
         root = ET.parse(ROOT / "kiwi/config.xml").getroot()
         desktop_packages = {
@@ -680,6 +682,16 @@ class ImagePolicyTests(unittest.TestCase):
             "show-screenshot-ui=['Print', '<Super><Shift>s']",
             # Win+X opens the applications menu; Super+A keeps working.
             "toggle-application-view=['<Super>a', '<Super>x']",
+            # Browser, calculator and Windows 11's microphone mute.
+            "www=['<Super>b']",
+            "calculator=['<Super>c']",
+            "mic-mute=['<Super><Alt>k']",
+            # Narrator and Magnifier, keeping GNOME's Alt+Super ones.
+            "screenreader=['<Alt><Super>s', '<Super><Control>Return']",
+            "magnifier-zoom-in=['<Alt><Super>equal', '<Super>equal', '<Super>plus', '<Super>KP_Add']",
+            "magnifier-zoom-out=['<Alt><Super>minus', '<Super>minus', '<Super>KP_Subtract']",
+            # Super+Home minimizes the other windows (Sheliak 2.0.8).
+            "switch-to-workspace-1=@as []",
         )
         for line in expected:
             self.assertIn(line, defaults)
@@ -700,10 +712,15 @@ class ImagePolicyTests(unittest.TestCase):
             ROOT / "kiwi/root/etc/dconf/db/local.d/10-lyra-shortcuts"
         ).read_text(encoding="utf-8")
         path = "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/lyra-task-manager/"
-        self.assertIn(f"custom-keybindings=['{path}']", keyfile)
         self.assertIn(f"[{path.strip('/')}]", keyfile)
         self.assertIn("command='vega-gtk --page monitor'", keyfile)
         self.assertIn("binding='<Control><Shift>Escape'", keyfile)
+        # Ctrl+Alt+T opens GNOME Console, as in Ubuntu.
+        terminal = "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/lyra-terminal/"
+        self.assertIn(f"custom-keybindings=['{path}', '{terminal}']", keyfile)
+        self.assertIn(f"[{terminal.strip('/')}]", keyfile)
+        self.assertIn("command='kgx'", keyfile)
+        self.assertIn("binding='<Control><Alt>t'", keyfile)
         self.assertFalse((ROOT / "kiwi/root/etc/dconf/db/local.d/locks").exists())
 
         config_sh = (ROOT / "kiwi/config.sh").read_text(encoding="utf-8")
@@ -714,6 +731,7 @@ class ImagePolicyTests(unittest.TestCase):
         root = ET.parse(ROOT / "kiwi/config.xml").getroot()
         packages = {node.attrib["name"] for node in root.findall("packages/package")}
         self.assertIn("dconf", packages)
+        self.assertIn("gnome-console", packages)  # kgx, the Ctrl+Alt+T terminal
 
     def test_desktop_app_curation_uses_vlc_without_gnome_software_or_monitor(self) -> None:
         root = ET.parse(ROOT / "kiwi/config.xml").getroot()
