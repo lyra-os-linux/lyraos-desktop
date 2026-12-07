@@ -48,6 +48,17 @@ switch-to-workspace-left=['<Super>Page_Up', '<Super><Alt>Left', '<Control><Alt>L
 # Super+Page_Up and Super+Alt+Left still go to the previous workspace.
 switch-to-workspace-1=@as []
 switch-to-workspace-right=['<Super>Page_Down', '<Super><Alt>Right', '<Control><Alt>Right', '<Super><Control>Right']
+# Super+arrows belong to Lyra Encaixe (Sheliak snap@lyraos.com.br), which
+# snaps to halves and quarters as in Windows 11. Mutter's own Super+Up/Down
+# maximize and restore are dropped; Alt+F5 still restores the window.
+maximize=@as []
+unmaximize=['<Alt>F5']
+
+[org.gnome.mutter.keybindings]
+# Super+Left/Right: Lyra Encaixe, instead of Mutter's half tiling. Dragging
+# to an edge still gives the GNOME half.
+toggle-tiled-left=@as []
+toggle-tiled-right=@as []
 
 [org.gnome.shell.keybindings]
 show-screenshot-ui=['Print', '<Super><Shift>s']

@@ -148,13 +148,15 @@ class MinimumsTests(unittest.TestCase):
         # 2.0.6 makes menus, search and pins respect parental controls;
         # 2.0.7 ships the Win+V clipboard history (clipboard@lyraos.com.br);
         # 2.0.8 ships the Super+F1 shortcut list (shortcuts@lyraos.com.br);
-        # 2.0.9 ships Super+Shift+T, copy the text of a screen area.
-        for version in ('2.0.1', '2.0.2', '2.0.3', '2.0.4', '2.0.5', '2.0.6', '2.0.7', '2.0.8', '2.0.9~rc1'):
+        # 2.0.9 ships Super+Shift+T, copy the text of a screen area;
+        # 2.1.0 ships Lyra Encaixe (snap@lyraos.com.br) on Super+arrows.
+        for version in ('2.0.1', '2.0.2', '2.0.3', '2.0.4', '2.0.5', '2.0.6', '2.0.7', '2.0.8', '2.0.9',
+                        '2.1.0~rc1'):
             with self.subTest(version=version):
                 def installed(package):
                     return version if package == 'sheliak' else minimums.MINIMUMS[package]
                 with patch.object(minimums, 'installed_version', side_effect=installed):
-                    with self.assertRaisesRegex(ValueError, 'sheliak: need >= 2.0.9'):
+                    with self.assertRaisesRegex(ValueError, 'sheliak: need >= 2.1.0'):
                         minimums.main()
 
     def test_packagekit_coexistence_rejects_old_updater(self):
