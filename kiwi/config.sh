@@ -134,9 +134,13 @@ chmod 0644 /etc/polkit-1/rules.d/49-lyra-liveuser.rules
 # Verify Btrfs checksums monthly on the live and installed systems.  Keep the
 # vendor configuration file complete and update only the policy values owned
 # by Lyra.  Scrub may repair metadata from its DUP copy; user data remain
-# single-profile, so detection does not replace backups.  Do not enable the
-# write-heavy balance/defrag jobs, and leave trim to the async-discard mount
-# policy instead of scheduling a second mechanism.
+# single-profile, so detection does not replace backups.  Balance runs
+# monthly but only with openSUSE's light usage filters: it compacts nearly
+# empty chunks (data <=5%/<=10%, metadata <=5%) so unallocated space does not
+# run out on long-lived installs, without rewriting the whole filesystem
+# (16.1-1, approved by the maintainer on 07/12/2026).  Keep the write-heavy
+# defrag job disabled, and leave trim to the async-discard mount policy
+# instead of scheduling a second mechanism.
 if [ ! -r /etc/sysconfig/btrfsmaintenance ]; then
     echo "btrfsmaintenance configuration is missing" >&2
     exit 1
@@ -145,12 +149,15 @@ baseUpdateSysConfig /etc/sysconfig/btrfsmaintenance BTRFS_SCRUB_MOUNTPOINTS /
 baseUpdateSysConfig /etc/sysconfig/btrfsmaintenance BTRFS_SCRUB_PERIOD monthly
 baseUpdateSysConfig /etc/sysconfig/btrfsmaintenance BTRFS_SCRUB_PRIORITY idle
 baseUpdateSysConfig /etc/sysconfig/btrfsmaintenance BTRFS_SCRUB_READ_ONLY false
-baseUpdateSysConfig /etc/sysconfig/btrfsmaintenance BTRFS_BALANCE_PERIOD none
+baseUpdateSysConfig /etc/sysconfig/btrfsmaintenance BTRFS_BALANCE_MOUNTPOINTS /
+baseUpdateSysConfig /etc/sysconfig/btrfsmaintenance BTRFS_BALANCE_PERIOD monthly
+baseUpdateSysConfig /etc/sysconfig/btrfsmaintenance BTRFS_BALANCE_DUSAGE "5 10"
+baseUpdateSysConfig /etc/sysconfig/btrfsmaintenance BTRFS_BALANCE_MUSAGE 5
 baseUpdateSysConfig /etc/sysconfig/btrfsmaintenance BTRFS_DEFRAG_PERIOD none
 baseUpdateSysConfig /etc/sysconfig/btrfsmaintenance BTRFS_TRIM_PERIOD none
 baseUpdateSysConfig /etc/sysconfig/btrfsmaintenance BTRFS_ALLOW_CONCURRENCY false
-systemctl enable btrfsmaintenance-refresh.path btrfs-scrub.timer
-systemctl disable btrfs-balance.timer btrfs-defrag.timer btrfs-trim.timer
+systemctl enable btrfsmaintenance-refresh.path btrfs-scrub.timer btrfs-balance.timer
+systemctl disable btrfs-defrag.timer btrfs-trim.timer
 
 # Flathub is shipped as a versioned remote definition in root/. Keeping
 # its URL and signing key in the source prevents a network fetch during

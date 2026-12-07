@@ -745,3 +745,31 @@ NVIDIA e as ações do Vega GTK via `pkexec`. A estação continua em permissive
 **Validação na candidata pendente:** relabel no primeiro boot do instalado,
 `ausearch -m avc -ts boot` sem negações do vegad nos timers, no primeiro
 update e no sync de chaves, antes de qualquer passo para enforcing.
+
+## MAINT-01 — Manutenção de disco e diagnóstico de hardware (07/12/2026)
+
+Manutenção da estação (16.1 instalada em 03/12) para a **16.1-1**, prevista
+para janeiro de 2027. O mantenedor aprovou em 07/12 levar os três ajustes à
+ISO apesar da fase estável: são correções de manutenção, sem nova
+funcionalidade de produto. Alcance: geral, independente de hardware.
+
+| ID | Local (estação) | Fonte alterada | Reversão |
+| --- | --- | --- | --- |
+| MAINT-01a | `BTRFS_BALANCE_PERIOD=monthly` em `/etc/sysconfig/btrfsmaintenance` (backup `.bak-2026-12-07`) | `kiwi/config.sh`: balance mensal só com os filtros leves do openSUSE (`DUSAGE="5 10"`, `MUSAGE=5`) e `btrfs-balance.timer` ativo; `lyra-system-smoke` e testes passam a exigir o timer ativo. Defrag e trim continuam desligados | Voltar `BTRFS_BALANCE_PERIOD none` e o timer para a lista de desativados |
+| MAINT-01b | Limites do Snapper reduzidos (backup `/etc/snapper/configs/root.bak-2026-12-07`) | Instalador: operação `SnapperApplyLimits` logo após `create-config` (`NUMBER_LIMIT=2-20`, `NUMBER_LIMIT_IMPORTANT=4-10`, timeline 5/7/2/0 por hora/dia/mês/ano); `SPACE_LIMIT` e `FREE_LIMIT` do template mantidos | Remover a operação; instalações existentes não mudam |
+| MAINT-01c | `nvme-cli` e `sensors` instalados para investigar o SSD e temperaturas | `kiwi/config.xml` + teste em `tests/test_image_build.py` | Remover as duas linhas da receita |
+
+Fora da ISO: o limite de carga da bateria continua desligado (padrão do
+fabricante) e o override do screencast já está na receita (BOOT-04).
+Investigação local do SSD (ADATA OEM, `unsafe_shutdowns=401` herdado): sem
+alteração de fonte; acompanhar em poweroff e suspensão.
+
+**Sistemas já instalados** não recebem MAINT-01a nem MAINT-01b por
+atualização: a receita só vale para a imagem, e o instalador só para
+instalações novas. Migração por RPM fica para decisão separada.
+
+**Inclusão na ISO e validação na candidata pendentes:** `nvme-cli` e
+`sensors` no inventário `.packages`; `systemctl is-enabled btrfs-balance.timer`
+na live e no instalado; `snapper -c root get-config` com os limites acima
+após instalação limpa; primeiro `zypper up` gerando par pre/post e
+`snapper cleanup number` sem apagar o snapshot `important` inicial.

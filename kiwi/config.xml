@@ -291,8 +291,9 @@
     -->
     <package name="btrfsprogs"/>
     <!-- Keep checksum verification periodic on installed systems.  The image
-         config enables monthly scrub only; balance, defrag and trim remain
-         disabled to avoid unexpected write-heavy maintenance. -->
+         config enables monthly scrub and a monthly balance limited to nearly
+         empty chunks; defrag and trim remain disabled to avoid unexpected
+         write-heavy maintenance. -->
     <package name="btrfsmaintenance"/>
     <package name="snapper"/>
     <!-- snapper only Recommends this package; onlyRequired would otherwise
@@ -393,6 +394,12 @@
          Unprivileged ICMP works through net.ipv4.ping_group_range; no
          setuid or file capability is needed. -->
     <package name="iputils"/>
+    <!-- Hardware health diagnostics: nvme-cli reads the NVMe SMART log
+         (media errors, unsafe shutdowns, wear) and sensors reads
+         temperatures and fans through hwmon.  Neither is required by the
+         onlyRequired graph; both are small and run only on demand. -->
+    <package name="nvme-cli"/>
+    <package name="sensors"/>
     <!-- GNOME's power mode selector (Settings and quick settings) needs the
          net.hadess.PowerProfiles service. tuned-ppd is the Leap 16 provider
          for it and pulls in TuneD; power-profiles-daemon is only in
