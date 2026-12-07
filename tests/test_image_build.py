@@ -145,6 +145,17 @@ class ImagePolicyTests(unittest.TestCase):
         self.assertIn("clipboard@lyraos.com.br", override)
         # Super+F1 lists the active shortcuts (Sheliak 2.0.8).
         self.assertIn("shortcuts@lyraos.com.br", override)
+        # Lyra Encaixe, Windows 11-style snapping (Sheliak 2.1.0).
+        self.assertIn("snap@lyraos.com.br", override)
+        # Super+arrows are freed from Mutter for it; Alt+F5 still restores.
+        defaults = (
+            ROOT
+            / "kiwi/root/usr/share/glib-2.0/schemas/99-lyra-desktop-defaults.gschema.override"
+        ).read_text(encoding="utf-8")
+        for line in ("toggle-tiled-left=@as []", "toggle-tiled-right=@as []",
+                     "maximize=@as []", "unmaximize=['<Alt>F5']"):
+            self.assertIn(line, defaults)
+        self.assertIn("[org.gnome.mutter.keybindings]", defaults)
 
         root = ET.parse(ROOT / "kiwi/config.xml").getroot()
         desktop_packages = {
