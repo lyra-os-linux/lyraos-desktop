@@ -36,11 +36,16 @@ deixaria a funcionalidade para a 16.2.
 
 ## O que fica de fora
 
-- Win+A, Win+V, Win+M e Win+H continuam com o significado que têm no GNOME
-  (grade de apps, notificações e minimizar).
+- Win+A, Win+M e Win+H continuam com o significado que têm no GNOME (grade
+  de apps, notificações e minimizar).
 - Win+X abre a grade de aplicativos do GNOME. Nos perfis Lyra Clássico e
   Lyra Central, o menu Iniciar da Sheliak continua só no Super. Para abrir
   esse menu pelo Win+X seria preciso mudar o código da extensão.
-- Win+V como histórico da área de transferência exige uma extensão nova.
-  Fica anotado para um próximo ciclo, por decisão do mantenedor.
+- O Win+V (histórico da área de transferência) entrou depois, também como
+  exceção aprovada em 07/12/2026. Ele usa a extensão nova
+  `clipboard@lyraos.com.br` da Sheliak 2.0.7: no Wayland, só o Shell observa
+  a área de transferência. O histórico vem ligado por padrão, fica só em
+  memória e ignora senhas. Para isso, o Win+V sai das notificações do GNOME,
+  que continuam no Win+M, e o mínimo da imagem sobe para `sheliak >= 2.0.7`.
+  Os detalhes estão em lyraos-desktop-sheliak#43.
 - As edições KDE e XFCE.
