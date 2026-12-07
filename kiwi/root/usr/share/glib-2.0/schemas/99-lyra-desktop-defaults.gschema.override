@@ -17,3 +17,26 @@ sort-directories-first=true
 
 [org.gtk.Settings.FileChooser]
 sort-directories-first=true
+
+# Windows-style shortcuts for users coming from Windows. Each list keeps the
+# GNOME 48 default accelerators and only adds the Windows one, because an
+# override replaces the whole list. GNOME's own meaning of Super+A, Super+V,
+# Super+M and Super+H is deliberately kept. Users can change all of these in
+# Settings > Keyboard > Keyboard Shortcuts.
+[org.gnome.settings-daemon.plugins.media-keys]
+home=['<Super>e']
+control-center=['<Super>i']
+# Ctrl+Shift+Esc (Vega Monitor) is a custom keybinding, a relocatable
+# schema that gschema overrides cannot set: see
+# /etc/dconf/db/local.d/10-lyra-shortcuts.
+
+[org.gnome.desktop.wm.keybindings]
+show-desktop=['<Super>d']
+panel-run-dialog=['<Alt>F2', '<Super>r']
+switch-to-workspace-left=['<Super>Page_Up', '<Super><Alt>Left', '<Control><Alt>Left', '<Super><Control>Left']
+switch-to-workspace-right=['<Super>Page_Down', '<Super><Alt>Right', '<Control><Alt>Right', '<Super><Control>Right']
+
+[org.gnome.shell.keybindings]
+show-screenshot-ui=['Print', '<Super><Shift>s']
+# Super+X opens the applications menu (GNOME's app grid), next to Super+A.
+toggle-application-view=['<Super>a', '<Super>x']

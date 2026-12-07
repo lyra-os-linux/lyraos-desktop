@@ -773,3 +773,45 @@ instalações novas. Migração por RPM fica para decisão separada.
 na live e no instalado; `snapper -c root get-config` com os limites acima
 após instalação limpa; primeiro `zypper up` gerando par pre/post e
 `snapper cleanup number` sem apagar o snapshot `important` inicial.
+
+## KEYS-01 — Atalhos de teclado estilo Windows (07/12/2026)
+
+Em 07/12, o mantenedor aprovou levar à próxima ISO, como exceção à fase
+estável, os atalhos de quem vem do Windows. A mudança não traz código nem
+pacote novo: só altera padrões, e o usuário pode mudar todos eles em
+Configurações > Teclado. Alcance: geral, independente de hardware, só no
+GNOME. Proposta em
+[`openspec/changes/add-windows-style-shortcuts`](../openspec/changes/add-windows-style-shortcuts/proposal.md).
+
+| Atalho | Ação |
+| --- | --- |
+| Win+E / Win+I / Win+D / Win+R | Arquivos / Configurações / mostrar a área de trabalho / Executar |
+| Win+Shift+S | Captura de tela |
+| Win+Ctrl+← / → | Trocar de área de trabalho |
+| Win+X | Grade de aplicativos |
+| Ctrl+Shift+Esc | `vega-gtk --page monitor` |
+
+**Local (estação):** aplicado com `gsettings` no usuário em 07/12. Os
+valores anteriores estão em `~/.local/share/lyra-shortcuts-backup.txt`.
+
+**Fonte:** os atalhos ficam no
+`kiwi/root/usr/share/glib-2.0/schemas/99-lyra-desktop-defaults.gschema.override`.
+O Ctrl+Shift+Esc é um atalho personalizado, que usa um schema relocável, e o
+GLib 2.84 ignora override desse tipo de schema. Por isso ele fica em
+`kiwi/root/etc/dconf/db/local.d/10-lyra-shortcuts`, junto com
+`kiwi/root/etc/dconf/profile/user`, que é idêntico ao perfil escrito pelo
+instalador. O `config.sh` roda `dconf update`, e o pacote `dconf` agora
+aparece explícito no `config.xml`. Os testes ficam em
+`tests/test_image_build.py`.
+
+**Reversão:** remover o bloco "Windows-style shortcuts" do override, o
+`10-lyra-shortcuts` e o `dconf update`.
+
+**Sistemas já instalados** não recebem os atalhos por atualização.
+
+**Inclusão na ISO e validação na candidata pendentes:** na live e no sistema
+instalado, em sessão Wayland, cada atalho da tabela deve abrir a ação
+esperada; `gsettings get org.gnome.settings-daemon.plugins.media-keys
+custom-keybindings` deve listar o `lyra-task-manager`; Alt+F2, Print e Win+A
+devem continuar funcionando. Win+V (histórico da área de transferência)
+fica para uma extensão de um próximo ciclo.

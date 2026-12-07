@@ -1,0 +1,11 @@
+# Lyra default, not a lock: users can change or remove it in Settings >
+# Keyboard > Keyboard Shortcuts. Ctrl+Shift+Esc opens the Vega Monitor, the
+# Windows Task Manager shortcut. Custom keybindings use a relocatable
+# schema, which gschema overrides cannot set.
+[org/gnome/settings-daemon/plugins/media-keys]
+custom-keybindings=['/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/lyra-task-manager/']
+
+[org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/lyra-task-manager]
+name='Vega Monitor'
+command='vega-gtk --page monitor'
+binding='<Control><Shift>Escape'

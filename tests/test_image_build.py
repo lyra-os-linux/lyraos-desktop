@@ -659,6 +659,60 @@ class ImagePolicyTests(unittest.TestCase):
         ).read_text(encoding="utf-8")
         self.assertIn("libreoffice-writer.desktop", defaults)
 
+    def test_desktop_defaults_add_windows_style_shortcuts_without_losing_gnome_ones(self) -> None:
+        # A gschema override replaces the whole accelerator list, so each key
+        # must keep GNOME 48's own accelerators next to the Windows one.
+        defaults = (
+            ROOT
+            / "kiwi/root/usr/share/glib-2.0/schemas/99-lyra-desktop-defaults.gschema.override"
+        ).read_text(encoding="utf-8")
+        expected = (
+            "home=['<Super>e']",
+            "control-center=['<Super>i']",
+            "show-desktop=['<Super>d']",
+            "panel-run-dialog=['<Alt>F2', '<Super>r']",
+            "switch-to-workspace-left=['<Super>Page_Up', '<Super><Alt>Left', "
+            "'<Control><Alt>Left', '<Super><Control>Left']",
+            "switch-to-workspace-right=['<Super>Page_Down', '<Super><Alt>Right', "
+            "'<Control><Alt>Right', '<Super><Control>Right']",
+            "show-screenshot-ui=['Print', '<Super><Shift>s']",
+            # Win+X opens the applications menu; Super+A keeps working.
+            "toggle-application-view=['<Super>a', '<Super>x']",
+        )
+        for line in expected:
+            self.assertIn(line, defaults)
+        # GNOME's own Super+V/M/H bindings stay untouched.
+        for key in ("toggle-message-tray", "minimize="):
+            self.assertNotIn(key, defaults)
+
+    def test_ctrl_shift_esc_opens_vega_monitor_through_system_dconf_db(self) -> None:
+        # Custom keybindings are a relocatable schema that gschema overrides
+        # cannot set (GLib 2.84 ignores [schema:/path/] groups), so the
+        # default lives in the dconf "local" database. Its profile matches
+        # the one the installer writes, and config.sh compiles it.
+        self.assertEqual(
+            (ROOT / "kiwi/root/etc/dconf/profile/user").read_text(encoding="utf-8"),
+            "user-db:user\nsystem-db:local\n",
+        )
+        keyfile = (
+            ROOT / "kiwi/root/etc/dconf/db/local.d/10-lyra-shortcuts"
+        ).read_text(encoding="utf-8")
+        path = "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/lyra-task-manager/"
+        self.assertIn(f"custom-keybindings=['{path}']", keyfile)
+        self.assertIn(f"[{path.strip('/')}]", keyfile)
+        self.assertIn("command='vega-gtk --page monitor'", keyfile)
+        self.assertIn("binding='<Control><Shift>Escape'", keyfile)
+        self.assertFalse((ROOT / "kiwi/root/etc/dconf/db/local.d/locks").exists())
+
+        config_sh = (ROOT / "kiwi/config.sh").read_text(encoding="utf-8")
+        self.assertLess(
+            config_sh.index("glib-compile-schemas /usr/share/glib-2.0/schemas"),
+            config_sh.index("\ndconf update\n"),
+        )
+        root = ET.parse(ROOT / "kiwi/config.xml").getroot()
+        packages = {node.attrib["name"] for node in root.findall("packages/package")}
+        self.assertIn("dconf", packages)
+
     def test_desktop_app_curation_uses_vlc_without_gnome_software_or_monitor(self) -> None:
         root = ET.parse(ROOT / "kiwi/config.xml").getroot()
         desktop_packages = {

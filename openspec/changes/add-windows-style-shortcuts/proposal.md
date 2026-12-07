@@ -1,0 +1,46 @@
+# add-windows-style-shortcuts
+
+## Por quê
+
+Quem chega do Windows procura Win+E, Win+I, Win+D, Win+R, Win+Shift+S,
+Win+Ctrl+←/→, Win+X e Ctrl+Shift+Esc e não encontra nada no GNOME 48. Esses atalhos estão vazios
+por padrão, e o GNOME já tem todas as ações correspondentes. Os outros
+atalhos comuns do Windows (Win, Alt+Tab, Alt+F4, Win+L, Win+setas,
+Win+Shift+←/→, Win+1…9, Win+., Win+Espaço, PrtScn) já funcionam igual.
+
+## Exceção ao congelamento
+
+O Desktop 16.1 está em `stage = "release"`. Em 07/12/2026, o mantenedor
+autorizou explicitamente essa mudança na `main`, como exceção à regra que
+deixaria a funcionalidade para a 16.2.
+
+- **Risco:** baixo. A mudança só altera valores padrão: os atalhos ficam no
+  `99-lyra-desktop-defaults.gschema.override`, e o Ctrl+Shift+Esc fica no
+  banco dconf `local` (`/etc/dconf/db/local.d/10-lyra-shortcuts`). O
+  Ctrl+Shift+Esc é um atalho personalizado, que usa um schema relocável, e
+  o GLib 2.84 ignora overrides desse tipo de schema. O perfil
+  `/etc/dconf/profile/user` da imagem é idêntico ao que o instalador já
+  escreve, e o `config.sh` roda `dconf update`. O pacote `dconf` já vinha
+  na imagem como dependência e agora aparece explícito. Nenhum código novo
+  entra na imagem; o Vega já aceita `--page monitor`. Os atalhos ficam editáveis em Configurações >
+  Teclado. Como um override substitui a lista inteira, cada chave mantém os
+  aceleradores padrão do GNOME. Conferimos que nenhum dos aceleradores novos
+  colide com os padrões do GNOME 48 nem com as extensões Sheliak.
+- **Impacto em quem já instalou:** só muda para quem nunca alterou essas
+  chaves, porque o dconf do usuário tem precedência sobre o override.
+- **Impacto em sistemas já instalados:** nenhum, porque os arquivos vêm da
+  imagem (`kiwi/root`). Só instalações novas recebem os atalhos.
+- **Reversão:** remover o bloco "Windows-style shortcuts" do override, o
+  `10-lyra-shortcuts`, o `dconf update` do `config.sh` e os testes
+  correspondentes.
+
+## O que fica de fora
+
+- Win+A, Win+V, Win+M e Win+H continuam com o significado que têm no GNOME
+  (grade de apps, notificações e minimizar).
+- Win+X abre a grade de aplicativos do GNOME. Nos perfis Lyra Clássico e
+  Lyra Central, o menu Iniciar da Sheliak continua só no Super. Para abrir
+  esse menu pelo Win+X seria preciso mudar o código da extensão.
+- Win+V como histórico da área de transferência exige uma extensão nova.
+  Fica anotado para um próximo ciclo, por decisão do mantenedor.
+- As edições KDE e XFCE.
