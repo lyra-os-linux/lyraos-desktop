@@ -41,3 +41,36 @@ DEVE gravar a seleção PRIMARY nem as cópias marcadas com
 #### Scenario: o usuário mudou o atalho
 - **WHEN** o usuário redefiniu Super+D em Configurações > Teclado
 - **THEN** o valor do usuário prevalece sobre o padrão do Lyra
+
+### Requirement: Lista de atalhos
+A imagem DEVE habilitar por padrão a extensão `shortcuts@lyraos.com.br`. O
+Super+F1 DEVE abrir a lista dos atalhos em vigor, lida do gsettings, sem
+gravar nenhuma configuração.
+
+#### Scenario: descobrir os atalhos
+- **WHEN** um usuário novo pressiona Super+F1
+- **THEN** a janela mostra os atalhos acima, como Super+E e Super+V, agrupados
+  por categoria
+
+### Requirement: Atalhos de apps, microfone e acessibilidade
+A imagem DEVE definir como padrão: Super+B para o navegador, Super+C para a
+calculadora, Ctrl+Alt+T para o GNOME Console, Super+Alt+K para silenciar o
+microfone, Super+Ctrl+Enter para o leitor de tela e Super+(+)/Super+(−)
+para aumentar e diminuir a lupa. A imagem DEVE manter os aceleradores
+padrão do GNOME 48 dessas ações.
+
+#### Scenario: abrir o navegador
+- **WHEN** um usuário novo pressiona Super+B
+- **THEN** o navegador padrão abre
+
+#### Scenario: terminal
+- **WHEN** o usuário pressiona Ctrl+Alt+T
+- **THEN** o GNOME Console abre
+
+### Requirement: Minimizar as outras janelas
+A imagem DEVE habilitar o Super+Home da extensão `shortcuts@lyraos.com.br`.
+Para isso, o Super+Home NÃO DEVE continuar em `switch-to-workspace-1`.
+
+#### Scenario: focar uma janela
+- **WHEN** há três janelas abertas e o usuário pressiona Super+Home na janela em foco
+- **THEN** as outras duas são minimizadas, e um novo Super+Home as restaura

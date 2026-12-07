@@ -791,6 +791,13 @@ GNOME. Proposta em
 | Win+X | Grade de aplicativos |
 | Ctrl+Shift+Esc | `vega-gtk --page monitor` |
 | Win+V | Histórico da área de transferência (Sheliak 2.0.7, `clipboard@lyraos.com.br`) |
+| Win+F1 | Lista dos atalhos ativos (Sheliak 2.0.8, `shortcuts@lyraos.com.br`) |
+| Win+B / Win+C | Navegador / Calculadora |
+| Ctrl+Alt+T | Terminal (`kgx`, como no Ubuntu) |
+| Win+Alt+K | Silenciar o microfone |
+| Win+Ctrl+Enter | Leitor de tela (o Alt+Super+S continua) |
+| Win+(+) / Win+(−) | Lupa: aumentar e diminuir o zoom (o Alt+Super+=/− continua) |
+| Win+Home | Minimizar as outras janelas; de novo, restaurar (Sheliak 2.0.8) |
 
 **Local (estação):** aplicado com `gsettings` no usuário em 07/12. Os
 valores anteriores estão em `~/.local/share/lyra-shortcuts-backup.txt`.
@@ -825,3 +832,18 @@ some ao desligar a extensão.
 ISO, a Sheliak 2.0.7 (lyraos-desktop-sheliak#43) precisa estar publicada no
 OBS; sem isso, o build da imagem falha no gate de versão mínima. Para
 reverter, volte essas três linhas.
+
+**Win+F1, Win+B, Win+C, Ctrl+Alt+T, Win+Alt+K, Win+Ctrl+Enter, lupa e
+Win+Home, adicionados em 07/12 para a 16.1:** os padrões novos ficam no mesmo
+override; o Ctrl+Alt+T é o atalho personalizado `lyra-terminal` no
+`10-lyra-shortcuts`. O Win+F1 e o Win+Home vêm da extensão nova
+`shortcuts@lyraos.com.br` da Sheliak 2.0.8, habilitada no
+`99-lyra-sheliak.gschema.override`; o `check-gnome-image.py` passa a exigir
+`sheliak >= 2.0.8`. Único padrão do GNOME removido: o Super+Home deixa de ir
+para a área de trabalho 1 (`switch-to-workspace-1=@as []`). Na candidata:
+confirmar `sheliak` 2.0.8 no `.packages`; o Win+F1 lista os atalhos e mostra
+o valor novo depois de mudar um deles em Configurações > Teclado; o Win+Home
+minimiza as outras janelas e o segundo Win+Home as restaura; o Win+(+) liga a
+lupa mesmo desligada e o Win+(−) volta ao normal; o Ctrl+Alt+T abre o
+Console. Para reverter, volte essas linhas do override, o bloco
+`lyra-terminal`, a extensão no override da Sheliak e o mínimo para 2.0.7.

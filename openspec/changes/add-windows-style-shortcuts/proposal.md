@@ -48,4 +48,20 @@ deixaria a funcionalidade para a 16.2.
   memória e ignora senhas. Para isso, o Win+V sai das notificações do GNOME,
   que continuam no Win+M, e o mínimo da imagem sobe para `sheliak >= 2.0.7`.
   Os detalhes estão em lyraos-desktop-sheliak#43.
+- O Super+F1 (lista dos atalhos ativos) entrou depois, a pedido do
+  mantenedor em 07/12/2026, para quem vem do Windows descobrir os atalhos
+  acima. Ele usa a extensão nova `shortcuts@lyraos.com.br` da Sheliak 2.0.8,
+  habilitada por padrão. A janela só lê o gsettings, então mostra os valores
+  que o usuário definiu. O mínimo da imagem sobe para `sheliak >= 2.0.8`.
+  Os detalhes estão em `lyraos-desktop-sheliak`, mudança
+  `add-shortcuts-overlay`.
+- Mais atalhos, também a pedido do mantenedor em 07/12/2026 para a 16.1:
+  Win+B (navegador), Win+C (calculadora), Ctrl+Alt+T (Console, como no
+  Ubuntu), Win+Alt+K (silenciar o microfone, como no Windows 11),
+  Win+Ctrl+Enter (leitor de tela, como o Narrador), Win+(+)/Win+(−) (lupa)
+  e Win+Home (minimizar as outras janelas e restaurá-las, como no Windows).
+  Os seis primeiros só mudam padrões. O Win+Home é código da extensão
+  `shortcuts@lyraos.com.br` (Sheliak 2.0.8) e exige o único padrão do GNOME
+  que a imagem remove: o Super+Home deixa de ir para a área de trabalho 1,
+  que continua ao alcance do Super+Page Up e do Super+Alt+←.
 - As edições KDE e XFCE.
