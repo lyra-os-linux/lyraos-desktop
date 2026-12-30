@@ -10,7 +10,8 @@
 > the detached release signature required from Beta onwards (ADR 0005). See
 > [RC 1 changes](#rc-1-changes). RC 2 (2026-10-24) repeats the RC 1 gate for
 > vegad 5.1.39; see [RC 2 changes](#rc-2-changes). RC 3 (2026-10-30) is the
-> final, frozen candidate; see [RC 3 changes](#rc-3-changes).
+> final, frozen candidate; see [RC 3 changes](#rc-3-changes). 16.1.1 (January
+> 2027) repeats it for the respin; see [16.1.1 changes](#1611-changes).
 
 This checklist is the versioned go/no-go contract for the standard Lyra OS
 Desktop Alpha 7 ISO. A release coordinator may declare **GO** only when every blocking
@@ -84,6 +85,29 @@ content and hardware coverage; a bare green status is rejected:
 - [ ] `hardware-matrix`: required real/virtual hardware scenarios are recorded.
 - [ ] `v1.0-alpha.6` remains available as the immutable Leap 16.0 rollback
   baseline and the 16.0 → 16.1 upgrade/rollback rehearsal is recorded.
+
+## 16.1.1 changes
+
+16.1.1 is the January 2027 maintenance respin of the stable 16.1, on the same
+Leap 16.1 base. It repeats the RC 3 gate with the same required results. The
+shortcuts, Lyra Encaixe, Euri in the installer and Lyra Driver are
+maintainer-approved exceptions to the stable-phase freeze. In addition:
+
+- [ ] `.packages` lists lyra-release 16.1.1, sheliak >= 2.1.0 and the
+  lyra-installer promoted for 16.1.1;
+- [ ] the installer header, `/etc/os-release` and GRUB show 16.1.1, with no
+  "RC" label;
+- [ ] MAINT-01: on the installed system, `btrfs-balance.timer` is active and
+  `snapper get-config` shows `NUMBER_LIMIT=2-20` and
+  `NUMBER_LIMIT_IMPORTANT=4-10`;
+- [ ] KEYS-01: every shortcut in the [tracker](iso-fix-tracker.md) works in the
+  live and installed sessions; Win+(+) turns the magnifier on when it is off;
+- [ ] Lyra Encaixe: dragging by the title bar works in GTK 3, Firefox and
+  Electron, with one and two monitors;
+- [ ] Win+Shift+T copies text from the screen in the three image languages;
+- [ ] the installer completes with Euri in en-US, pt-BR and es-ES;
+- [ ] the bundle is built by `scripts/build-desktop-16.1.1.sh` and published by
+  `scripts/upload-desktop-16.1.1-sourceforge.sh`.
 
 ## RC 3 changes
 
