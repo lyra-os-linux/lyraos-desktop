@@ -1,4 +1,9 @@
 -------------------------------------------------------------------
+Wed Dec 30 2026 - Rodrigo Brito <183213+britors@users.noreply.github.com>
+
+- The top bar shows "Odisseia 16.1.1".
+
+-------------------------------------------------------------------
 Mon Dec 07 2026 - Rodrigo Brito <183213+britors@users.noreply.github.com>
 
 - Apply Lyra Snapper retention right after create-config:

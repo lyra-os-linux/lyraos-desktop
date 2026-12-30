@@ -1,5 +1,5 @@
 [release]
-version = "16.1"
+version = "16.1.1"
 base_distribution = "opensuse-leap"
 base_version = "16.1"
 stage = "release"

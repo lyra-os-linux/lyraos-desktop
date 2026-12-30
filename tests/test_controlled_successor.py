@@ -55,7 +55,7 @@ class ControlledSuccessorTests(unittest.TestCase):
             product = (output / "rpm/lyra-product-release").read_text(encoding="utf-8")
             spec = (output / "rpm/lyra-release.spec").read_text(encoding="utf-8")
             manifest = json.loads((output / "manifest/releases-v1.json").read_text(encoding="utf-8"))
-            self.assertIn("Version:        16.2~beta.1", spec)
+            self.assertIn("Version:        16.2~beta.1\n", spec)
             self.assertIn("LYRA_VERSION_ID='16.2-beta.1'", product)
             self.assertIn("LYRA_BUILD_ID='lyra-release-16.2-beta.1'", product)
             self.assertEqual(manifest["source"]["version"], "16.1")

@@ -1,4 +1,11 @@
 -------------------------------------------------------------------
+Wed Dec 30 12:00:00 UTC 2026 - Rodrigo Brito
+
+- Lyra OS 16.1.1: maintenance respin of 16.1 on the same openSUSE Leap
+  16.1 base (January 2027 image). Build ID lyra-release-16.1.1. Installed
+  16.1 systems get the new identity through the regular update.
+
+-------------------------------------------------------------------
 Tue Nov 10 12:00:00 UTC 2026 - Rodrigo Brito
 
 - Rebuild so that %posttrans reapplies the Lyra display identity on

@@ -40,6 +40,7 @@ ciclos de publicação independentes (o Server usa o codinome Delos).
 | Lyra OS 16.1 RC2 | `16.1-rc.2` |
 | Lyra OS 16.1 RC3 | `16.1-rc.3` |
 | Lyra OS 16.1 | `16.1` |
+| Lyra OS 16.1.1 | `16.1.1` |
 
 O ciclo 16.1 do Desktop vai da Alpha 8 (publicada como `1.1-alpha.8`)
 diretamente para a `16.1-rc.1`, sem Beta. A `16.1-rc.2`, aberta em
@@ -47,6 +48,10 @@ diretamente para a `16.1-rc.1`, sem Beta. A `16.1-rc.2`, aberta em
 30/10/2026) é a candidata final: sai antecipada, fica congelada e é promovida
 por tag à `16.1` estável em 03/11/2026, dia do GA do openSUSE Leap 16.1
 (data antecipada em 02/11/2026), sem rebuild.
+
+A `16.1.1` (decisão de 30/12/2026, antes chamada de "16.1-1" nos registros) é
+o respin de janeiro de 2027: mesma base Leap 16.1, com os pacotes atualizados
+e as correções acumuladas desde a ISO de 14/11/2026.
 
 ## Fonte canônica e metadados
 

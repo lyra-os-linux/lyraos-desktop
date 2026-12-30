@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -53,7 +54,8 @@ def prepare(args: argparse.Namespace) -> Path:
     rpm_dir = args.output_dir / "rpm"
     rpm_dir.mkdir(parents=True, mode=0o755)
     spec = (BASE / "lyra-release.spec").read_text(encoding="utf-8")
-    spec = spec.replace("Version:        16.1", f"Version:        {TARGET_RPM_VERSION}", 1)
+    # The canonical version moves with each 16.1.N; replace the whole field.
+    spec = re.sub(r"^Version:        .*$", f"Version:        {TARGET_RPM_VERSION}", spec, count=1, flags=re.MULTILINE)
     spec = spec.replace(
         'grep -Fx "LYRA_VERSION_ID=\'%{version}\'" %{SOURCE0}',
         f'grep -Fx "LYRA_VERSION_ID=\'{TARGET_VERSION}\'" %{{SOURCE0}}',

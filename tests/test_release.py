@@ -96,7 +96,10 @@ class RepositoryMetadataTests(unittest.TestCase):
     def test_versioning_policy_follows_the_leap_base(self) -> None:
         versioning = (ROOT / "docs/release-versioning.md").read_text(encoding="utf-8")
         release = Release.from_file()
-        self.assertEqual(release.product_version, release.base_version)
+        # MAJOR.MINOR is the Leap's; an optional PATCH belongs to Lyra.
+        self.assertEqual(
+            ".".join(release.product_version.split(".")[:2]), release.base_version
+        )
         self.assertIn("MAJOR.MINOR[.PATCH]", versioning)
         self.assertIn("segue a\nversão do openSUSE Leap", versioning)
         self.assertIn("Lyra OS 16 — Odisseia", versioning)
@@ -246,17 +249,38 @@ class RepositoryMetadataTests(unittest.TestCase):
         self.assertIn("16.1-rc.2", notes)
         self.assertIn("## RC 2 changes", (ROOT / "docs/release-gate.md").read_text(encoding="utf-8"))
 
-    def test_current_release_is_the_16_1_final(self) -> None:
-        # 16.1 saiu como final em 03/11/2026; a imagem não pode mais se
-        # identificar como RC (lyraos-desktop#531).
+    def test_current_release_is_the_16_1_1_respin(self) -> None:
+        # 16.1 saiu como final em 03/11/2026; a 16.1.1 é o respin de janeiro
+        # de 2027 e também não pode se identificar como RC (#531).
         release = Release.from_file()
-        self.assertEqual(release.version_id, "16.1")
-        self.assertEqual(release.display_version, "16.1")
-        self.assertEqual(release.tag, "v16.1")
+        self.assertEqual(release.version_id, "16.1.1")
+        self.assertEqual(release.display_version, "16.1.1")
+        self.assertEqual(release.base_version, "16.1")
+        self.assertEqual(release.tag, "v16.1.1")
         environment = (ROOT / "kiwi/root/usr/lib/lyra-os/release").read_text(encoding="utf-8")
-        self.assertIn("LYRA_PRETTY_NAME='Lyra OS 16.1 (Odisseia)'", environment)
+        self.assertIn("LYRA_PRETTY_NAME='Lyra OS 16.1.1 (Odisseia)'", environment)
         self.assertNotIn("RC ", environment)
         self.assertNotIn("-rc.", environment)
+
+    def test_product_package_matches_the_release(self) -> None:
+        version = Release.from_file().product_version
+        spec = (ROOT / "packaging/lyra-release/lyra-release.spec").read_text(encoding="utf-8")
+        product = (ROOT / "packaging/lyra-release/lyra-product-release").read_text(encoding="utf-8")
+        self.assertIn(f"Version:        {version}\n", spec)
+        self.assertIn(f"LYRA_VERSION_ID='{version}'\n", product)
+        self.assertIn(f"LYRA_BUILD_ID='lyra-release-{version}'\n", product)
+
+    def test_16_1_1_wrappers_target_the_respin(self) -> None:
+        wrapper = (ROOT / "scripts/build-desktop-16.1.1.sh").read_text(encoding="utf-8")
+        uploader = (ROOT / "scripts/upload-desktop-16.1.1-sourceforge.sh").read_text(encoding="utf-8")
+        for script in (wrapper, uploader):
+            self.assertIn('LYRA_EXPECTED_VERSION="16.1.1"', script)
+            self.assertNotIn("rc", script.lower().replace("sourceforge", "").replace("source", ""))
+        self.assertIn('LYRA_RELEASE_SLUG="stable"', uploader)
+        notes = (ROOT / "docs/releases/lyra-os-desktop-16.1.1.md").read_text(encoding="utf-8")
+        self.assertIn("LyraOS-Desktop-16.1.1-x86_64.iso", notes)
+        gate = (ROOT / "docs/release-gate.md").read_text(encoding="utf-8")
+        self.assertIn("## 16.1.1 changes", gate)
 
     def test_rc3_wrappers_sign_the_bundle_and_target_16_1_rc_3(self) -> None:
         wrapper = (ROOT / "scripts/build-desktop-rc3.sh").read_text(encoding="utf-8")
